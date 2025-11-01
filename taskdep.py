@@ -60,7 +60,7 @@ while True:
 
     if x == "1":
         name = input("task name: ").strip()
-        raw = input("dependencies (space separated): ").strip()
+        raw = input("dependencie/s name(space separated) or press enter if none: ").strip()
         deps = raw.split() if raw else []
         add_task(name, deps)
 
