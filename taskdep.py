@@ -1,5 +1,18 @@
 tasks = {}
 
+def dfs(start, target=None, visited=None):
+    if visited is None:
+        visited = set()
+    if start in visited:
+        return False
+    visited.add(start)
+    for nxt in tasks.get(start, {}).get("deps", []):
+        if target and nxt == target:
+            return True
+        if dfs(nxt, target, visited):
+            return True
+    return False
+
 def add_task(name, deps):
     if name in tasks:
         print("task already exists")
@@ -8,25 +21,12 @@ def add_task(name, deps):
         if d not in tasks:
             print("dependency does not exist:", d)
             return
-    if makes_loop(name, deps):
-        print("loop found, not allowed")
-        return
+    for d in deps:
+        if dfs(d, target=name):
+            print("loop found, not allowed")
+            return
     tasks[name] = {"done": False, "deps": deps}
     print("added", name)
-
-def makes_loop(task, deps):
-    for d in deps:
-        if check_path(d, task):
-            return True
-    return False
-
-def check_path(start, goal):
-    if start == goal:
-        return True
-    for x in tasks[start]["deps"]:
-        if check_path(x, goal):
-            return True
-    return False
 
 def mark_done(name):
     if name not in tasks:
@@ -60,7 +60,7 @@ while True:
 
     if x == "1":
         name = input("task name: ").strip()
-        raw = input("dependencies(enter name/s separated by space or press enter if none): ").strip()
+        raw = input("dependencies (space separated): ").strip()
         deps = raw.split() if raw else []
         add_task(name, deps)
 
